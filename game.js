@@ -2646,7 +2646,17 @@
   // ==========================================================================
   // 8. MAIN LOOP
   // ==========================================================================
-  function loop() {
+  let lastFrameTime = 0;
+  const FRAME_MS = 1000 / 60;
+
+  function loop(timestamp) {
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const elapsed = timestamp - lastFrameTime;
+    if (elapsed < FRAME_MS - 1) {
+      requestAnimationFrame(loop);
+      return;
+    }
+    lastFrameTime = timestamp - (elapsed % FRAME_MS);
     switch (state.mode) {
       case "INTRO":
         updateIntro();
