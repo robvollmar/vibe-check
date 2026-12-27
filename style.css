@@ -1,0 +1,75 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: #08080c;
+  color: #f4f4f4;
+  font-family: "Courier New", Courier, monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.game-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.canvas-frame {
+  border: 4px solid #ffffff;
+  background-color: #000000;
+  box-shadow: 0 0 0 4px #181824, 0 18px 40px rgba(0, 0, 0, 0.85);
+  line-height: 0;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  color: #b8b8c8;
+  text-align: center;
+}
+
+.control-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+kbd {
+  background-color: #161622;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+}
