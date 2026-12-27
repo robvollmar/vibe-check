@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>16-Bit Character Sprites Preview</title>
+  <style>
+    body {
+      background: #141422;
+      color: #e0e0f0;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px;
+      margin: 0;
+    }
+    h1 { color: #ffd447; margin-bottom: 8px; }
+    p { color: #b8b8c8; margin-top: 0; margin-bottom: 24px; }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .card {
+      background: #1c1c2c;
+      border: 3px solid #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .label {
+      font-weight: bold;
+      font-size: 16px;
+      color: #64dfdf;
+      text-transform: uppercase;
+    }
+    canvas {
+      image-rendering: pixelated;
+      background: #2b2b3d;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>16-Bit Character Sprites Preview</h1>
+  <p>SNES-style 2x resolution with 3-tone shading &amp; rounded silhouettes</p>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const PALETTE = {
+      ".": null,
+      "K": "#12101a", // deep outline
+      "W": "#ffffff",
+      "S": "#f8cca4", // skin mid
+      "s": "#dfa276", // skin shadow
+      "h": "#ffe2c6", // skin highlight
+      "H": "#422718", // mom hair mid
+      "E": "#26150c", // mom hair shadow
+      "e": "#68412b", // mom hair highlight
+      "N": "#944b18", // eleanor hair mid
+      "n": "#5e2b09", // eleanor hair shadow
+      "a": "#be6e32", // eleanor hair highlight
+      "B": "#2f548c", // denim mid
+      "b": "#1c365e", // denim shadow
+      "v": "#4a76b8", // denim highlight
+      "L": "#e2e2f0", // light shirt mid
+      "l": "#b2b2c8", // light shirt shadow
+      "M": "#9e62ea", // mom purple mid
+      "m": "#6f3bb3", // mom purple shadow
+      "p": "#c292ff", // mom purple highlight
+      "C": "#62dfdf", // liliana cyan mid
+      "c": "#38a4a4", // liliana cyan shadow
+      "q": "#9ef5f5", // liliana cyan highlight
+      "T": "#8f5626", // dad tan/brown mid
+      "t": "#5e3615", // dad tan/brown shadow
+      "O": "#f78814", // dad orange/beard
+      "D": "#bc9456", // liliana hair mid
+      "d": "#876532", // liliana hair shadow
+      "y": "#dec084", // liliana hair highlight
+      "k": "#32323c", // dachshund charcoal mid
+      "g": "#525260"  // dachshund highlight
+    };
+
+    const CHARACTERS = {
+      eleanor: [
+        "......KKKKKK......",
+        "....KKNaaaNNKK....",
+        "...KNaaaaaaaNNK...",
+        "..KNaaNNNNNNnnNK..",
+        "..KNNSSSSSSSSnNK..",
+        ".KNNSShSSSShsSnNK.",
+        ".KNnSSKSSSSKSSnNK.",
+        ".KNNSSKSSSSKSSnNK.",
+        ".KNNSSSSSSSSSSnNK.",
+        "..KNnsSSssSSsnNK..",
+        "...KKnssssssnKK...",
+        "....KNLLLLLLNK....",
+        "...KNNLLLLLLNNK...",
+        "...KNKLLLLLLKNK...",
+        "...K.KLlLLlLK.K...",
+        ".....KLLLLLLK.....",
+        ".....KLLllLLK.....",
+        "......KBBBBK......",
+        ".....KBBvvBBK.....",
+        ".....KBBbbBBK.....",
+        ".....KBB..BBK.....",
+        ".....KBb..bBK.....",
+        ".....KBB..BBK.....",
+        ".....KBB..BBK.....",
+        ".....KKK..KKK....."
+      ],
+      dachshund: [
+        "....KKK...........",
+        "...KgkKK..........",
+        "..KWkKKKK.........",
+        ".KggKKKKKK........",
+        "KTTKKKKKKKKKKKKK..",
+        ".KKTkkkkkkkRRkkkK.",
+        "..KKTTTTkkkRRkkkkK",
+        "...KTTkkkkkkkkkkk.",
+        "...KTK.....KTK....",
+        "...KTK.....KTK....",
+        "...KKK.....KKK...."
+      ],
+      dad: [
+        ".....KKKKKKKK.....",
+        "...KKSSSSSSSSKK...",
+        "..KTTShSSSShSTTK..",
+        "..KTTSKSSSSKSTTK..",
+        "..KTTSKSSSSKSTTK..",
+        "..KTTOLLLLLLOTTK..",
+        "..KTTOOLllLOOTTK..",
+        "...KKTTssssTTKK...",
+        "...KBBBBBBBBBBK...",
+        "..KSBBvvvvvvBBSK..",
+        "..KSBBBBbbbbBBSK..",
+        "..KsBBBBBBBBBBsK..",
+        "...KBBBBbbbbBBK...",
+        "....KTTTTTTTTK....",
+        "....KTTtTTtTTK....",
+        "....KTTT..TTTK....",
+        "....KTTt..tTTK....",
+        "....KTTT..TTTK....",
+        "....KTTT..TTTK....",
+        "....KKKK..KKKK...."
+      ],
+      mom: [
+        ".....KKKKKKKK.....",
+        "...KKHeeHHeeHKK...",
+        "..KHHeeHHHHeeHHK..",
+        ".KHHehSSSSSSheHHK.",
+        ".KHHSKSSSSSSKSHHK.",
+        ".KHHSKSSSSSSKSHHK.",
+        ".KHHSSSSSSSSSSHHK.",
+        ".KHEHssSSSSssHEHK.",
+        ".KHEKMMMMMMMMKEHK.",
+        ".KHEMpMMMMMMpMEHK.",
+        ".KSMMMMMMMMMMMMSK.",
+        ".KsMMMmMMMMmMMMsK.",
+        "..KKMMMMMMMMMMKK..",
+        "....KBBBBBBBBK....",
+        "....KBBvvvvBBK....",
+        "....KBBb..bBBK....",
+        "....KBBB..BBBK....",
+        "....KBBB..BBBK....",
+        "....KBBb..bBBK....",
+        "....KKKK..KKKK...."
+      ],
+      liliana: [
+        ".....KKKKKKKK.....",
+        "...KKDyyDDyyDKK...",
+        "..KDDyyDDDDyyDDK..",
+        ".KDDySSSSSSSSyDDK.",
+        ".KDDSKSSSSSSKSDDK.",
+        ".KDDSKSSSSSSKSDDK.",
+        ".KDDSSSSSSSSSSDDK.",
+        "..KDDssSSSSssDDK..",
+        "..KDDCCCCCCCCDDK..",
+        ".KDDqCCCCCCCCqDDK.",
+        ".KD.CCcCCCCcCC.DK.",
+        "..KSCCCCCCCCCCSK..",
+        "...KKCCCCCCCCKK...",
+        "....KBBBBBBBBK....",
+        "....KBBvvvvBBK....",
+        "....KBBB..BBBK....",
+        "....KBBb..bBBK....",
+        "....KKKK..KKKK...."
+      ]
+    };
+
+    const scale = 4;
+    const grid = document.getElementById("grid");
+
+    for (const [name, matrix] of Object.entries(CHARACTERS)) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const label = document.createElement("div");
+      label.className = "label";
+      label.textContent = name;
+
+      const canvas = document.createElement("canvas");
+      const cols = Math.max(...matrix.map(r => r.length));
+      const rows = matrix.length;
+      canvas.width = cols * scale;
+      canvas.height = rows * scale;
+      const ctx = canvas.getContext("2d");
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          const color = PALETTE[matrix[r][c]];
+          if (!color) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect(c * scale, r * scale, scale, scale);
+        }
+      }
+
+      card.appendChild(label);
+      card.appendChild(canvas);
+      grid.appendChild(card);
+    }
+  </script>
+</body>
+</html>

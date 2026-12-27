@@ -18,7 +18,8 @@ window.GAME_DATA = {
       "* One day, Eleanor found she had lost her vibe. . .",
       "* which was especially terrible because it was her birthday!",
       "* Help Eleanor restore their vibe",
-      "* by recovering their devices and doing what they want to do"
+      "* by recovering their devices and doing what they want to do",
+      "* Use ARROW KEYS (or WASD) to move, and ENTER / Z to interact!"
     ]
   },
 

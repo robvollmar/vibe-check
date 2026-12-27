@@ -148,22 +148,40 @@
   // ==========================================================================
   const PALETTE = {
     ".": null,
-    "K": "#000000",
+    "K": "#12101a", // deep outline
     "W": "#ffffff",
-    "S": "#f6c89f",
-    "H": "#3b2314",
-    "N": "#8b4513", // chestnut hair
-    "B": "#2b4c7e",
+    "S": "#f8cca4", // skin mid
+    "s": "#dfa276", // skin shadow
+    "h": "#ffe2c6", // skin highlight
+    "H": "#422718", // mom hair mid
+    "E": "#26150c", // mom hair shadow
+    "e": "#68412b", // mom hair highlight
+    "N": "#944b18", // eleanor hair mid
+    "n": "#5e2b09", // eleanor hair shadow
+    "a": "#be6e32", // eleanor hair highlight
+    "B": "#2f548c", // denim mid
+    "b": "#1c365e", // denim shadow
+    "v": "#4a76b8", // denim highlight
     "P": "#e84a7f",
     "Y": "#ffd447",
     "R": "#e63946",
     "G": "#4caf50",
-    "C": "#64dfdf",
-    "M": "#9b5de5",
-    "O": "#f77f00",
-    "T": "#8d5524",
-    "L": "#d8d8e8",
-    "D": "#b58d52" // brownish blond hair
+    "C": "#62dfdf", // liliana cyan mid
+    "c": "#38a4a4", // liliana cyan shadow
+    "q": "#9ef5f5", // liliana cyan highlight
+    "M": "#9e62ea", // mom purple mid
+    "m": "#6f3bb3", // mom purple shadow
+    "p": "#c292ff", // mom purple highlight
+    "O": "#f78814", // dad orange/beard
+    "T": "#8f5626", // dad tan/brown mid
+    "t": "#5e3615", // dad tan/brown shadow
+    "L": "#e2e2f0", // light shirt mid
+    "l": "#b2b2c8", // light shirt shadow
+    "D": "#bc9456", // liliana hair mid
+    "d": "#876532", // liliana hair shadow
+    "y": "#dec084", // liliana hair highlight
+    "k": "#32323c", // dachshund charcoal mid
+    "g": "#525260"  // dachshund highlight
   };
 
   function drawSprite(matrix, x, y, scale = 3, flipX = false) {
@@ -182,67 +200,108 @@
 
   const SPRITES = {
     eleanor: [
-      "..NNNN..",
-      ".NNNNNN.",
-      ".NNSSNN.",
-      ".NSKKSN.",
-      ".NNSSNN.",
-      ".NNLLNN.",
-      ".N.LL.N.",
-      "..LLLL..",
-      "..BBBB..",
-      "..BBBB..",
-      "..B..B..",
-      "..B..B..",
-      "..B..B..",
-      "..K..K.."
+      "......KKKKKK......",
+      "....KKNaaaNNKK....",
+      "...KNaaaaaaaNNK...",
+      "..KNaaNNNNNNnnNK..",
+      "..KNNSSSSSSSSnNK..",
+      ".KNNSShSSSShsSnNK.",
+      ".KNnSSKSSSSKSSnNK.",
+      ".KNNSSKSSSSKSSnNK.",
+      ".KNNSSSSSSSSSSnNK.",
+      "..KNnsSSssSSsnNK..",
+      "...KKnssssssnKK...",
+      "....KNLLLLLLNK....",
+      "...KNNLLLLLLNNK...",
+      "...KNKLLLLLLKNK...",
+      "...K.KLlLLlLK.K...",
+      ".....KLLLLLLK.....",
+      ".....KLLllLLK.....",
+      "......KBBBBK......",
+      ".....KBBvvBBK.....",
+      ".....KBBbbBBK.....",
+      ".....KBB..BBK.....",
+      ".....KBb..bBK.....",
+      ".....KBB..BBK.....",
+      ".....KBB..BBK.....",
+      ".....KKK..KKK....."
     ],
     dachshund: [
-      ".KK.....",
-      "KKKKKK..",
-      ".KKKKKKKK",
-      ".KKKKKKKK",
-      "..K....K."
+      "....KKK...........",
+      "...KgkKK..........",
+      "..KWkKKKK.........",
+      ".KggKKKKKK........",
+      "KTTKKKKKKKKKKKKK..",
+      ".KKTkkkkkkkRRkkkK.",
+      "..KKTTTTkkkRRkkkkK",
+      "...KTTkkkkkkkkkkk.",
+      "...KTK.....KTK....",
+      "...KTK.....KTK....",
+      "...KKK.....KKK...."
     ],
     dad: [
-      "..SSSS..",
-      ".TSSSST.",
-      ".TSKKST.",
-      ".TOLLOT.",
-      ".TTOLLT.",
-      ".BBBBBB.",
-      "SBBBBBB.",
-      "SBBBBBB.",
-      "..TTTT..",
-      "..T..T..",
-      "..T..T..",
-      "..K..K.."
+      ".....KKKKKKKK.....",
+      "...KKSSSSSSSSKK...",
+      "..KTTShSSSShSTTK..",
+      "..KTTSKSSSSKSTTK..",
+      "..KTTSKSSSSKSTTK..",
+      "..KTTOLLLLLLOTTK..",
+      "..KTTOOLllLOOTTK..",
+      "...KKTTssssTTKK...",
+      "...KBBBBBBBBBBK...",
+      "..KSBBvvvvvvBBSK..",
+      "..KSBBBBbbbbBBSK..",
+      "..KsBBBBBBBBBBsK..",
+      "...KBBBBbbbbBBK...",
+      "....KTTTTTTTTK....",
+      "....KTTtTTtTTK....",
+      "....KTTT..TTTK....",
+      "....KTTt..tTTK....",
+      "....KTTT..TTTK....",
+      "....KTTT..TTTK....",
+      "....KKKK..KKKK...."
     ],
     mom: [
-      "...HHHH...",
-      "..HHHHHH..",
-      "..HSSSSH..",
-      "..SKSSKS..",
-      "...SSSS...",
-      "..MMMMMM..",
-      ".SMMMMMMS.",
-      "...BBBB...",
-      "..BB..BB..",
-      "..KK..KK.."
+      ".....KKKKKKKK.....",
+      "...KKHeeHHeeHKK...",
+      "..KHHeeHHHHeeHHK..",
+      ".KHHehSSSSSSheHHK.",
+      ".KHHSKSSSSSSKSHHK.",
+      ".KHHSKSSSSSSKSHHK.",
+      ".KHHSSSSSSSSSSHHK.",
+      ".KHEHssSSSSssHEHK.",
+      ".KHEKMMMMMMMMKEHK.",
+      ".KHEMpMMMMMMpMEHK.",
+      ".KSMMMMMMMMMMMMSK.",
+      ".KsMMMmMMMMmMMMsK.",
+      "..KKMMMMMMMMMMKK..",
+      "....KBBBBBBBBK....",
+      "....KBBvvvvBBK....",
+      "....KBBb..bBBK....",
+      "....KBBB..BBBK....",
+      "....KBBB..BBBK....",
+      "....KBBb..bBBK....",
+      "....KKKK..KKKK...."
     ],
     liliana: [
-      "...DDDD...",
-      "..DDDDDD..",
-      ".DDSSSSDD.",
-      ".DSKSSKSD.",
-      ".DDSSSSDD.",
-      ".DDCCCCDD.",
-      ".D.CCCC.D.",
-      "..SCCCCS..",
-      "...BBBB...",
-      "..BB..BB..",
-      "..BB..BB..",
-      "..KK..KK.."
+      ".....KKKKKKKK.....",
+      "...KKDyyDDyyDKK...",
+      "..KDDyyDDDDyyDDK..",
+      ".KDDySSSSSSSSyDDK.",
+      ".KDDSKSSSSSSKSDDK.",
+      ".KDDSKSSSSSSKSDDK.",
+      ".KDDSSSSSSSSSSDDK.",
+      "..KDDssSSSSssDDK..",
+      "..KDDCCCCCCCCDDK..",
+      ".KDDqCCCCCCCCqDDK.",
+      ".KD.CCcCCCCcCC.DK.",
+      "..KSCCCCCCCCCCSK..",
+      "...KKCCCCCCCCKK...",
+      "....KBBBBBBBBK....",
+      "....KBBvvvvBBK....",
+      "....KBBB..BBBK....",
+      "....KBBb..bBBK....",
+      "....KKKK..KKKK...."
     ],
     pancreas: [
       "..PPPPPP..",
@@ -799,9 +858,14 @@
 
     // Interact with collectible object, props, or Final Door
     if (consumeKey(["z", "enter"])) {
-      if (room.collectible && !state.collected[room.collectible.id] && !(state.nicholasStarted && !state.nicholasDefeated)) {
+      if (room.collectible && !(state.nicholasStarted && !state.nicholasDefeated)) {
         const col = room.collectible;
         if (Math.hypot(p.x - col.x, p.y - col.y) < 55) {
+          if (state.collected[col.id]) {
+            sfx.menuTick();
+            openReward(col.reward);
+            return;
+          }
           if (!state.completed[col.id]) {
             sfx.hit();
             startDialogue([`* ${room.npc.label} is blocking the ${col.label}! Clear them first!`], "narrator");
@@ -1921,29 +1985,52 @@
     const { kind, x, y, w, h } = prop;
     if (kind === "photo") {
       drawBox(x, y, w, h, "#2b4c7e", "#8d5524", 3);
+      ctx.fillStyle = "#5c2d0c";
+      ctx.fillRect(x + 3, y + 3, w - 6, 2);
       ctx.fillStyle = "#f6c89f";
-      ctx.fillRect(x + 8, y + 8, 6, 6);
-      ctx.fillRect(x + 18, y + 8, 6, 6);
+      ctx.fillRect(x + 7, y + 9, 6, 6);
+      ctx.fillRect(x + 19, y + 9, 6, 6);
+      ctx.fillStyle = "#e84a7f";
+      ctx.fillRect(x + 7, y + 16, 6, 6);
+      ctx.fillStyle = "#64dfdf";
+      ctx.fillRect(x + 19, y + 16, 6, 6);
     } else if (kind === "shoes") {
+      ctx.fillStyle = "#1a3254";
+      ctx.fillRect(x, y + 6, 15, 10);
+      ctx.fillRect(x + 19, y + 4, 15, 10);
       ctx.fillStyle = "#2b4c7e";
-      ctx.fillRect(x, y + 6, 14, 10);
-      ctx.fillRect(x + 18, y + 4, 14, 10);
+      ctx.fillRect(x + 2, y + 7, 11, 6);
+      ctx.fillRect(x + 21, y + 5, 11, 6);
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, y + 14, 14, 3);
-      ctx.fillRect(x + 18, y + 12, 14, 3);
+      ctx.fillRect(x, y + 14, 15, 3);
+      ctx.fillRect(x + 19, y + 12, 15, 3);
+      ctx.fillRect(x + 4, y + 8, 5, 2);
+      ctx.fillRect(x + 23, y + 6, 5, 2);
     } else if (kind === "fridge") {
       drawBox(x, y, w, h, "#d8d8e8", "#000000", 2);
+      ctx.fillStyle = "#b8b8cc";
+      ctx.fillRect(x + 2, y + 2, 4, h - 4);
       ctx.fillStyle = "#888899";
       ctx.fillRect(x + 2, y + 18, w - 4, 2);
       ctx.fillRect(x + w - 8, y + 6, 3, 8);
       ctx.fillRect(x + w - 8, y + 24, 3, 12);
+      ctx.fillStyle = "#e84a7f";
+      ctx.fillRect(x + 8, y + 7, 5, 5);
+      ctx.fillStyle = "#ffd447";
+      ctx.fillRect(x + 15, y + 24, 6, 7);
     } else if (kind === "stove") {
       drawBox(x, y, w, h, "#444455", "#000000", 2);
+      ctx.fillStyle = "#666677";
+      ctx.fillRect(x + 2, y + 2, w - 4, 3);
       ctx.fillStyle = "#111118";
-      ctx.fillRect(x + 6, y + 6, 14, 10);
-      ctx.fillRect(x + 26, y + 6, 14, 10);
+      ctx.fillRect(x + 6, y + 7, 14, 9);
+      ctx.fillRect(x + 26, y + 7, 14, 9);
+      ctx.fillStyle = "#e63946";
+      ctx.fillRect(x + 10, y + 10, 6, 3);
       ctx.fillStyle = "#22222c";
       ctx.fillRect(x + 8, y + 20, w - 16, 12);
+      ctx.fillStyle = "#f77f00";
+      ctx.fillRect(x + 12, y + 23, w - 24, 6);
     } else if (kind === "mirror") {
       drawBox(x, y, w, h, "#64dfdf", "#ffffff", 3);
       ctx.fillStyle = "#a8f0f0";
@@ -1972,18 +2059,94 @@
     ctx.fillStyle = room.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Walls & Floor (cozy scaled-down room)
+    // Walls & Floor (NES-style trim + wood planks)
     ctx.fillStyle = room.wall;
     ctx.fillRect(70, 80, W - 140, 70);
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    for (let wx = 86; wx < W - 78; wx += 28) {
+      ctx.fillRect(wx, 80, 2, 62);
+    }
+    // Baseboard molding
+    ctx.fillStyle = "#3d2618";
+    ctx.fillRect(70, 142, W - 140, 8);
+    ctx.fillStyle = "#5c3a24";
+    ctx.fillRect(70, 142, W - 140, 2);
+
     ctx.fillStyle = room.floor;
     ctx.fillRect(70, 150, W - 140, 215);
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    for (let fy = 166; fy < 365; fy += 18) {
+      ctx.fillRect(70, fy, W - 140, 2);
+      const offset = ((fy / 18) % 2) * 32;
+      for (let fx = 100 + offset; fx < W - 75; fx += 64) {
+        ctx.fillRect(fx, fy - 16, 2, 16);
+      }
+    }
 
-    // Rug
-    ctx.fillStyle = room.rug;
-    ctx.fillRect(140, 198, 360, 105);
-    ctx.strokeStyle = "#ffd447";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(144, 202, 352, 97);
+    // Rug with fringe (foyer & living room only)
+    if (state.roomId === "foyer" || state.roomId === "living") {
+      ctx.fillStyle = room.rug;
+      ctx.fillRect(140, 198, 360, 105);
+      ctx.strokeStyle = "#ffd447";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(144, 202, 352, 97);
+      ctx.fillStyle = "#ffd447";
+      for (let ry = 202; ry < 300; ry += 8) {
+        ctx.fillRect(136, ry, 4, 4);
+        ctx.fillRect(500, ry, 4, 4);
+      }
+    }
+
+    // Room-appropriate non-interactive amenities
+    if (state.roomId === "foyer") {
+      // Welcome mat by Birthday Door
+      drawBox(290, 152, 60, 14, "#8d5524", "#ffd447", 2);
+      // Coat rack in top-right corner
+      ctx.fillStyle = "#5c2d0c";
+      ctx.fillRect(520, 96, 6, 54);
+      ctx.fillRect(512, 146, 22, 4);
+      ctx.fillStyle = "#e84a7f";
+      ctx.fillRect(514, 102, 8, 12);
+    } else if (state.roomId === "kitchen") {
+      // Back counter with sink & faucet
+      drawBox(220, 122, 160, 28, "#b8b8cc", "#383842", 2);
+      ctx.fillStyle = "#64dfdf";
+      ctx.fillRect(280, 128, 36, 14);
+      ctx.fillStyle = "#888899";
+      ctx.fillRect(296, 120, 4, 10);
+      // Wall clock
+      drawBox(420, 94, 24, 24, "#ffffff", "#000000", 2);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(431, 99, 2, 8);
+      ctx.fillRect(431, 105, 6, 2);
+    } else if (state.roomId === "bathroom") {
+      // Small striped bathmat
+      ctx.fillStyle = "#9b5de5";
+      ctx.fillRect(190, 225, 52, 22);
+      ctx.fillStyle = "#e84a7f";
+      ctx.fillRect(194, 229, 44, 4);
+      ctx.fillRect(194, 239, 44, 4);
+      // Sink vanity
+      drawBox(260, 122, 70, 28, "#d8d8e8", "#383842", 2);
+      ctx.fillStyle = "#64dfdf";
+      ctx.fillRect(282, 128, 26, 12);
+      ctx.fillStyle = "#888899";
+      ctx.fillRect(293, 120, 4, 10);
+    } else if (state.roomId === "living") {
+      // Potted plant in corner
+      ctx.fillStyle = "#8d5524";
+      ctx.fillRect(92, 132, 20, 18);
+      ctx.fillStyle = "#4caf50";
+      ctx.fillRect(88, 114, 28, 18);
+      ctx.fillStyle = "#64dfdf";
+      ctx.fillRect(96, 118, 6, 6);
+      // Framed wall art
+      drawBox(290, 92, 60, 32, "#2b4c7e", "#ffd447", 2);
+      ctx.fillStyle = "#e84a7f";
+      ctx.fillRect(306, 102, 14, 12);
+      ctx.fillStyle = "#ffd447";
+      ctx.fillRect(324, 100, 12, 14);
+    }
 
     // Doors
     for (const d of room.doors) {
@@ -2017,7 +2180,7 @@
     }
 
     // Collectible Vibe Object
-    if (room.collectible && !state.collected[room.collectible.id] && !(state.nicholasStarted && !state.nicholasDefeated)) {
+    if (room.collectible && !(state.nicholasStarted && !state.nicholasDefeated)) {
       const col = room.collectible;
       const pulse = Math.sin(Date.now() / 180) * 2;
       drawSprite(col.sprite, col.x, col.y + pulse, 4);
@@ -2034,7 +2197,7 @@
     // NPC
     if (room.npc) {
       const done = state.completed[room.npc.id];
-      drawSprite(room.npc.sprite, room.npc.x, room.npc.y, 4);
+      drawSprite(room.npc.sprite, room.npc.x, room.npc.y, 2);
       ctx.fillStyle = done ? "#4caf50" : "#ffffff";
       ctx.font = "bold 11px 'Courier New', monospace";
       ctx.fillText(done ? `${room.npc.label} (OK)` : room.npc.label, room.npc.x, room.npc.y - 6);
@@ -2049,9 +2212,9 @@
         (state.roomId === "living" && state.nicholasStage === 2)
       );
       if (showInFoyer) {
-        drawSprite(SPRITES.dachshund, FINAL_DOOR.x - 10, FINAL_DOOR.y + 56, 4);
+        drawSprite(SPRITES.dachshund, FINAL_DOOR.x - 10, FINAL_DOOR.y + 56, 2);
       } else if (showInChase && room.npc) {
-        drawSprite(SPRITES.dachshund, room.npc.x + 48, room.npc.y + 8, 4);
+        drawSprite(SPRITES.dachshund, room.npc.x + 48, room.npc.y + 8, 2);
       }
     }
 
@@ -2060,9 +2223,9 @@
     const allCollected = Object.values(state.collected).filter(Boolean).length === 3;
     const bossActive = (state.roomId === "foyer" && allCollected && !state.nicholasDefeated) || (state.nicholasStarted && !state.nicholasDefeated);
     if (!bossActive) {
-      drawSprite(SPRITES.dachshund, state.dog.x, state.dog.y - bobOffset * 0.5, 4, state.player.x > state.dog.x);
+      drawSprite(SPRITES.dachshund, state.dog.x, state.dog.y - bobOffset * 0.5, 2, state.player.x > state.dog.x);
     }
-    drawSprite(SPRITES.eleanor, state.player.x, state.player.y + bobOffset, 4);
+    drawSprite(SPRITES.eleanor, state.player.x, state.player.y + bobOffset, 2);
 
     drawHUD();
 
@@ -2715,6 +2878,8 @@
 
   const urlScreen = new URLSearchParams(window.location.search).get("screen");
   if (urlScreen === "shorts") state.mode = "REWARD_SHORTS";
+  else if (urlScreen === "foyer") state.mode = "ROOM";
+  else if (urlScreen === "kitchen") { state.mode = "ROOM"; state.roomId = "kitchen"; }
   else if (urlScreen === "thread") state.mode = "REWARD_THREAD";
   else if (urlScreen === "roblox") state.mode = "REWARD_ROBLOX";
   else if (urlScreen === "finale") enterFinale();
