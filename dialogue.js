@@ -426,19 +426,21 @@ window.GAME_DATA = {
   // FINALE: THE BIRTHDAY CARD SCREEN
   // --------------------------------------------------------------------------
   finale: {
-    heading: "HAPPY BIRTHDAY, ELEANOR!",
+    heading: "HAPPY BIRTHDAY, HOMIE!",
     subheading: "100% VIBE ACHIEVED",
     messageLines: [
-      "Wishing you the coziest, funniest, most",
-      "unforgettable birthday ever!",
+      "It's amazing sharing a life with you and",
+      "we're all so grateful that you are who you",
+      "are and you love what you love. We hope you",
+      "enjoy your last year of tweendom.",
       "",
-      "May your protein be optional, your showers",
-      "be well-timed, and your save files be",
-      "forever chaotic.",
+      "If there's anything we can do to make this",
+      "a safer, more loving space for you, please",
+      "don't hesitate to let us know how.",
       "",
       "We love you so much!"
     ],
-    signature: "- Love, Dad, Mom & Liliana",
-    replayHint: "Press ENTER to replay from the Foyer"
+    signature: "- Daddy, Mommy, Liliana, & Nan",
+    replayHint: "Press ENTER to replay from the Foyer or press ESC to exit"
   }
 };

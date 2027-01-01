@@ -114,9 +114,11 @@
       this.playTone(base * 1.5, 0.18, "square", 0.08, null, 0.18);
     }
 
-    playBandLabLoop() {
+    playBandLabLoop(variant = 0) {
       // 4-second catchy 8-bit synth arpeggio
-      const pattern = [262, 330, 392, 523, 392, 330, 294, 349, 440, 587, 440, 349, 262, 330, 392, 523];
+      const pattern = variant > 0
+        ? [330, 392, 494, 659, 494, 392, 349, 440, 523, 698, 523, 440, 330, 392, 494, 659]
+        : [262, 330, 392, 523, 392, 330, 294, 349, 440, 587, 440, 349, 262, 330, 392, 523];
       pattern.forEach((freq, i) => {
         this.playTone(freq, 0.18, "square", 0.05, null, i * 0.22);
         if (i % 4 === 0) {
@@ -239,6 +241,25 @@
       "...KTK.....KTK....",
       "...KKK.....KKK...."
     ],
+    grandma: [
+      ".....KKKKKKKK.....",
+      "...KKwDwwwwDwKK...",
+      "..KwDwwwwwwwwDwK..",
+      ".KwDSSSSSSSSSSDwK.",
+      ".KwSSKSSSSSSKSSwK.",
+      ".KwDSSSSSSSSSSDwK.",
+      "..KKSSssssssSSKK..",
+      "..KwKVVVVVVVVKwK..",
+      "..KdKVvVVVVvVKdK..",
+      "..Kw.VVVVVVVV.wK..",
+      "..Kd.VVVVVVVV.dK..",
+      "...K.VVVVVVVV.K...",
+      ".....KVVVVVVK.....",
+      ".....KBBBBBBK.....",
+      ".....KBB..BBK.....",
+      ".....KBB..BBK.....",
+      ".....KKK..KKK....."
+    ],
     dad: [
       ".....KKKKKKKK.....",
       "...KKSSSSSSSSKK...",
@@ -289,19 +310,17 @@
       "..KDDyyDDDDyyDDK..",
       ".KDDySSSSSSSSyDDK.",
       ".KDDSKSSSSSSKSDDK.",
-      ".KDDSKSSSSSSKSDDK.",
       ".KDDSSSSSSSSSSDDK.",
       "..KDDssSSSSssDDK..",
-      "..KDDCCCCCCCCDDK..",
-      ".KDDqCCCCCCCCqDDK.",
-      ".KD.CCcCCCCcCC.DK.",
-      "..KSCCCCCCCCCCSK..",
       "...KKCCCCCCCCKK...",
-      "....KBBBBBBBBK....",
-      "....KBBvvvvBBK....",
-      "....KBBB..BBBK....",
-      "....KBBb..bBBK....",
-      "....KKKK..KKKK...."
+      "..KDqCCCCCCCCqDK..",
+      "..KD.CCcCCcCC.DK..",
+      "...KSCCCCCCCCSK...",
+      "....KKCCCCCCKK....",
+      ".....KBBBBBBK.....",
+      ".....KBBvvBBK.....",
+      ".....KBB..BBK.....",
+      ".....KKK..KKK....."
     ],
     pancreas: [
       "..PPPPPP..",
@@ -456,8 +475,10 @@
       state.completed[state.enc.id] = true;
       if (state.enc.id === "nicholas_0") {
         state.nicholasStage = 1;
+        awardVibe();
       } else if (state.enc.id === "nicholas_1") {
         state.nicholasStage = 2;
+        awardVibe();
       } else if (state.enc.id === "nicholas_2") {
         state.nicholasDefeated = true;
         state.nicholasStage = 3;
@@ -575,12 +596,15 @@
     mode: "INTRO", // INTRO, INTRO_STORY, ROOM, FLASH, ENCOUNTER, REWARD_SHORTS, REWARD_THREAD, REWARD_ROBLOX, FINALE
     roomId: "foyer",
     vibe: 0,
+    vibeBonus: 0,
     completed: { dad: false, mom: false, liliana: false },
     collected: { dad: false, mom: false, liliana: false },
     nicholasDefeated: false,
     nicholasStarted: false,
     nicholasStage: 0,
     barkTimer: 0,
+    mother: { familyDone: false, nicholasDone: false, active: false, engaging: false, triggered: false, x: 300, y: 200 },
+    bears: { timer: 0 },
 
     player: { x: 305, y: 235, w: 30, h: 33, speed: 3.4, bob: 0 },
     dog: { x: 270, y: 255, trail: [] },
@@ -752,9 +776,62 @@
         state.dog.y = p.y + 24;
         state.dog.trail = [];
         const nextRoom = ROOMS[state.roomId];
-        if (nextRoom.npc && !state.completed[nextRoom.npc.id] && DATA.rooms[state.roomId].enterPrompt) {
-          startDialogue(DATA.rooms[state.roomId].enterPrompt, "narrator");
+        const inFamilyPhase = !state.nicholasStarted && !state.mother.familyDone;
+        const inNicholasPhase = state.nicholasStarted && !state.nicholasDefeated && !state.mother.nicholasDone;
+        if ((inFamilyPhase || inNicholasPhase) && Math.random() < 0.5) {
+          state.mother.active = true;
+          state.mother.engaging = true;
+          state.mother.triggered = false;
+          state.mother.x = 240 + Math.random() * 140;
+          state.mother.y = 160 + Math.random() * 90;
+        } else if (Math.random() < 0.25) {
+          state.mother.active = true;
+          state.mother.engaging = false;
+          state.mother.triggered = false;
+          state.mother.x = 240 + Math.random() * 140;
+          state.mother.y = 160 + Math.random() * 90;
+        } else {
+          state.mother.active = false;
+          state.mother.engaging = false;
         }
+        if (nextRoom.npc && !state.completed[nextRoom.npc.id]) {
+          const basePrompt = DATA.rooms[state.roomId].enterPrompt || [];
+          const itemHint = nextRoom.collectible && !state.collected[nextRoom.collectible.id]
+            ? [`* Retrieve your ${nextRoom.collectible.label} to restore your vibe!`]
+            : [];
+          const lines = [...basePrompt, ...itemHint];
+          if (lines.length > 0) startDialogue(lines, "narrator");
+        }
+        return;
+      }
+    }
+
+    // Random Mother encounter (once during family quest, once during Nicholas quest)
+    if (state.mother.active && state.mother.engaging && !state.mother.triggered) {
+      if (dx !== 0 || dy !== 0) {
+        const mdx = p.x - state.mother.x;
+        const mdy = p.y - state.mother.y;
+        const mdist = Math.hypot(mdx, mdy);
+        if (mdist > 2) {
+          state.mother.x += (mdx / mdist) * 1.1;
+          state.mother.y += (mdy / mdist) * 1.1;
+        }
+      }
+      if (Math.hypot(p.x - state.mother.x, p.y - state.mother.y) < 50) {
+        state.mother.triggered = true;
+        if (!state.nicholasStarted) state.mother.familyDone = true;
+        else state.mother.nicholasDone = true;
+        state.vibeBonus -= 10;
+        state.vibe = Math.max(0, state.vibe - 10);
+        sfx.hit();
+        startDialogue([
+          "* Hold on! Look at this video of bears",
+          "  fishing in a stream on my tablet!",
+          "* (-10% VIBE!)"
+        ], "narrator", () => {
+          state.mode = "BEAR_VIDEO";
+          state.bears.timer = 0;
+        });
         return;
       }
     }
@@ -768,8 +845,8 @@
         const ndy = targetY - room.npc.y;
         const ndist = Math.hypot(ndx, ndy);
         if (ndist > 2) {
-          room.npc.x += (ndx / ndist) * 1.3;
-          room.npc.y += (ndy / ndist) * 1.3;
+          room.npc.x += (ndx / ndist) * 2.0;
+          room.npc.y += (ndy / ndist) * 2.0;
         }
       }
       const dist = Math.hypot(p.x - room.npc.x, p.y - room.npc.y);
@@ -788,7 +865,7 @@
         if (Math.hypot(p.x - col.x, p.y - col.y) < 55) {
           if (state.collected[col.id]) {
             sfx.menuTick();
-            openReward(col.reward);
+            launchReward(col.reward);
             return;
           }
           if (!state.completed[col.id]) {
@@ -816,7 +893,7 @@
           startEncounter("nicholas_1");
           return;
         }
-        if (state.roomId === "living" && state.nicholasStage === 2 && p.y < 265) {
+        if (state.roomId === "living" && state.nicholasStage === 2 && (p.y < 290 || (room.npc && Math.hypot(p.x - (room.npc.x + 48), p.y - (room.npc.y + 8)) < 75))) {
           sfx.bark();
           startEncounter("nicholas_2");
           return;
@@ -933,8 +1010,8 @@
             if (e.guard <= 0) {
               e.phase = "WIN";
               state.completed[e.id] = true;
-              if (e.id === "nicholas_0") state.nicholasStage = 1;
-              else if (e.id === "nicholas_1") state.nicholasStage = 2;
+              if (e.id === "nicholas_0") { state.nicholasStage = 1; awardVibe(); }
+              else if (e.id === "nicholas_1") { state.nicholasStage = 2; awardVibe(); }
               else if (e.id === "nicholas_2") { state.nicholasDefeated = true; state.nicholasStage = 3; state.vibe = 100; }
               setEncLines(e.data.winLines);
             } else {
@@ -1124,9 +1201,10 @@
 
   function awardVibe() {
     const count = (state.nicholasStarted && !state.nicholasDefeated)
-      ? 0
+      ? state.nicholasStage
       : Object.values(state.collected).filter(Boolean).length;
-    state.vibe = count >= 3 ? 100 : count * 33;
+    const base = count >= 3 ? 100 : count * 33;
+    state.vibe = Math.max(0, Math.min(100, base + state.vibeBonus));
     sfx.vibeChime(count);
   }
 
@@ -1138,11 +1216,13 @@
       state.shorts.idx = (state.shorts.idx - 1 + cards.length) % cards.length;
       state.shorts.viewed[state.shorts.idx] = true;
       sfx.menuTick();
+      if (cards[state.shorts.idx].creator === "@late_night_lore") sfx.playBandLabLoop();
     }
     if (consumeKey(["arrowdown", "s"])) {
       state.shorts.idx = (state.shorts.idx + 1) % cards.length;
       state.shorts.viewed[state.shorts.idx] = true;
       sfx.menuTick();
+      if (cards[state.shorts.idx].creator === "@late_night_lore") sfx.playBandLabLoop();
     }
     if (consumeKey([" "])) {
       if (!state.shorts.liked[state.shorts.idx]) {
@@ -1179,13 +1259,13 @@
       const nextIdx = cur ? (emojis.indexOf(cur) + 1) % (emojis.length + 1) : 0;
       state.thread.reactions[state.thread.btnIdx] = nextIdx < emojis.length ? emojis[nextIdx] : null;
       if (items[state.thread.btnIdx].type === "link") {
-        sfx.playBandLabLoop();
+        sfx.playBandLabLoop(state.thread.btnIdx);
       } else {
         sfx.heal();
       }
     }
     if (consumeKey(["x", "shift", "escape"])) {
-      sfx.menuTick();
+      awardVibe();
       state.mode = "ROOM";
       return;
     }
@@ -1266,6 +1346,63 @@
         state.mode = "ROOM";
       }
     }
+  }
+
+  function updateBearVideo() {
+    state.bears.timer++;
+    if (state.bears.timer > 60 && consumeKey(["z", "enter", " "])) {
+      state.vibeBonus += 15;
+      state.vibe = Math.max(0, Math.min(100, state.vibe + 15));
+      sfx.vibeChime(3);
+      state.mother.active = false;
+      state.mode = "ROOM";
+      startDialogue([
+        "* Okay, those bears fishing were",
+        "  actually pretty great. (+15% VIBE!)"
+      ], "eleanor");
+    }
+  }
+
+  function renderBearVideo() {
+    ctx.fillStyle = "#0b0b12";
+    ctx.fillRect(0, 0, W, H);
+    // Tablet frame
+    drawBox(70, 50, W - 140, H - 100, "#1c1c28", "#ffffff", 4);
+    // Stream background
+    ctx.fillStyle = "#2b6cb0";
+    ctx.fillRect(88, 68, W - 176, H - 156);
+    // Riverbank
+    ctx.fillStyle = "#2f855a";
+    ctx.fillRect(88, 68, W - 176, 52);
+    // Animated ripples
+    const t = state.bears.timer;
+    ctx.fillStyle = "#90cdf4";
+    for (let i = 0; i < 6; i++) {
+      const rx = 100 + ((i * 80 + t * 2) % (W - 210));
+      const ry = 140 + (i % 3) * 45;
+      ctx.fillRect(rx, ry, 28, 4);
+    }
+    // Two bears fishing
+    ctx.fillStyle = "#5c3a21";
+    ctx.fillRect(160, 145, 44, 34);
+    ctx.fillRect(194, 138, 20, 20);
+    ctx.fillRect(360, 155, 44, 34);
+    ctx.fillRect(348, 148, 20, 20);
+    // Jumping fish
+    const fishY = 210 - Math.abs(Math.sin(t * 0.08)) * 55;
+    ctx.fillStyle = "#f6ad55";
+    ctx.fillRect(280, fishY, 18, 9);
+    // Caption & prompt
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("BEARS FISHING IN A STREAM.MP4", W / 2, H - 78);
+    if (t > 60) {
+      ctx.fillStyle = "#ffd447";
+      ctx.font = "12px 'Courier New', monospace";
+      ctx.fillText("[Z / ENTER] Finish Watching (+15% VIBE)", W / 2, H - 58);
+    }
+    ctx.textAlign = "left";
   }
 
   function enterFinale() {
@@ -1372,13 +1509,29 @@
     const count = (state.nicholasStarted && !state.nicholasDefeated)
       ? 0
       : Object.values(state.collected).filter(Boolean).length;
-    const objText = count === 0 ? DATA.hud.objectives.start
-                  : count === 1 ? DATA.hud.objectives.oneDown
-                  : count === 2 ? DATA.hud.objectives.twoDown
-                  : DATA.hud.objectives.ready;
+    let objText;
+    if (state.nicholasStarted && !state.nicholasDefeated) {
+      const stageRooms = ["KITCHEN", "BATHROOM", "LIVING ROOM"];
+      const targetRoom = stageRooms[state.nicholasStage] || "FOYER";
+      objText = `FOLLOW NICHOLAS TO THE ${targetRoom} — PRESS [ENTER] NEAR HIM!`;
+    } else {
+      objText = count === 0 ? DATA.hud.objectives.start
+              : count === 1 ? DATA.hud.objectives.oneDown
+              : count === 2 ? DATA.hud.objectives.twoDown
+              : DATA.hud.objectives.ready;
+    }
     ctx.fillStyle = "#ffd447";
     ctx.font = "12px 'Courier New', monospace";
     ctx.fillText(objText, 24, 52);
+
+    if (!state.dialogue.active) {
+      drawBox(12, H - 34, W - 24, 24, "rgba(16, 16, 24, 0.85)", "#555566", 2);
+      ctx.fillStyle = "#cbd5e0";
+      ctx.font = "bold 11px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("[ARROWS / WASD] Move   |   [ENTER] Interact / Advance", W / 2, H - 18);
+      ctx.textAlign = "left";
+    }
   }
 
   function drawProp(prop) {
@@ -1594,6 +1747,14 @@
       }
     }
 
+    // Random Mother character
+    if (state.mother.active) {
+      drawSprite(SPRITES.grandma, state.mother.x, state.mother.y, 2);
+      ctx.fillStyle = "#ffd447";
+      ctx.font = "bold 10px 'Courier New', monospace";
+      ctx.fillText("NAN", state.mother.x + 6, state.mother.y - 6);
+    }
+
     // NPC
     if (room.npc) {
       const done = state.completed[room.npc.id];
@@ -1614,7 +1775,21 @@
       if (showInFoyer) {
         drawSprite(SPRITES.dachshund, FINAL_DOOR.x - 10, FINAL_DOOR.y + 56, 2);
       } else if (showInChase && room.npc) {
-        drawSprite(SPRITES.dachshund, room.npc.x + 48, room.npc.y + 8, 2);
+        const nx = room.npc.x + 48;
+        const ny = room.npc.y + 8;
+        const jitterX = Math.sin(Date.now() / 45) * 2;
+        const jitterY = Math.cos(Date.now() / 55) * 1.5;
+        const pulse = 0.35 + Math.abs(Math.sin(Date.now() / 160)) * 0.4;
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 80, 80, ${pulse})`;
+        ctx.beginPath();
+        ctx.arc(nx + 18, ny + 12, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        drawSprite(SPRITES.dachshund, nx + jitterX, ny + jitterY, 2);
+        ctx.fillStyle = "#ffd447";
+        ctx.font = "bold 11px 'Courier New', monospace";
+        ctx.fillText("!! [ENTER]", nx - 6, ny - 10);
       }
     }
 
@@ -1902,8 +2077,56 @@
         ctx.font = "11px 'Courier New', monospace";
         ctx.fillText(msg[1], 474, cy + 16);
       }
+    } else if (card.creator === "@hamster_watch") {
+      // Animated hamster in a spinning wheel
+      const t = Date.now() / 120;
+      const cx = W / 2;
+      const cy = 245;
+      ctx.strokeStyle = "#64dfdf";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = t + (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * 54, cy + Math.sin(a) * 54);
+        ctx.stroke();
+      }
+      // Cute hamster body
+      const bounce = Math.abs(Math.sin(t * 2)) * 4;
+      ctx.fillStyle = "#d99b52";
+      ctx.fillRect(cx - 16, cy + 22 - bounce, 32, 20);
+      ctx.fillStyle = "#f4cfa0";
+      ctx.fillRect(cx - 10, cy + 28 - bounce, 20, 12);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(cx + 8, cy + 26 - bounce, 4, 4);
+      // Cage frame and bars
+      ctx.strokeStyle = "#8899aa";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx - 95, cy - 75, 190, 150);
+      ctx.lineWidth = 2;
+      for (let bx = cx - 75; bx <= cx + 75; bx += 25) {
+        ctx.beginPath();
+        ctx.moveTo(bx, cy - 75);
+        ctx.lineTo(bx, cy + 75);
+        ctx.stroke();
+      }
     } else {
-      drawSprite(SPRITES.eleanor, 295, 195, 5);
+      // Animated audio visualizer
+      const t = Date.now() / 160;
+      const barCount = 12;
+      const barW = 14;
+      const gap = 6;
+      const totalW = barCount * (barW + gap) - gap;
+      const startX = W / 2 - totalW / 2;
+      const baseY = 320;
+      for (let i = 0; i < barCount; i++) {
+        const h = 24 + Math.abs(Math.sin(t + i * 0.65)) * 110;
+        ctx.fillStyle = i % 2 === 0 ? "#64dfdf" : "#e84a7f";
+        ctx.fillRect(startX + i * (barW + gap), baseY - h, barW, h);
+      }
     }
     if (state.shorts.likePop > 0) {
       drawSprite(SPRITES.heart, 308, 160 - (20 - state.shorts.likePop), 3);
@@ -1988,10 +2211,10 @@
       }
     });
 
-    ctx.fillStyle = "#b8b8c8";
-    ctx.font = "bold 15px 'Courier New', monospace";
+    ctx.fillStyle = "#ffd447";
+    ctx.font = "bold 13px 'Courier New', monospace";
     ctx.textAlign = "center";
-    ctx.fillText(t.instructions, W / 2, 450);
+    ctx.fillText("ARROWS: Select  |  ENTER: Play/React  |  ESC or X: Finish & Return", W / 2, 450);
     ctx.textAlign = "left";
   }
 
@@ -2065,7 +2288,7 @@
       : state.roblox.morph === "pancreas"
         ? SPRITES.pancreas
         : SPRITES.eleanor;
-    drawSprite(activeSprite, state.roblox.avatarX, 162 + state.roblox.avatarY, 3);
+    drawSprite(activeSprite, state.roblox.avatarX, 148 + state.roblox.avatarY, 2);
 
     drawBox(32, 248, W - 64, 170, "#0b0f14", "#4caf50", 3);
     ctx.fillStyle = "#4caf50";
@@ -2110,10 +2333,11 @@
     ctx.fillText(f.subheading, 235, 84);
 
     const bounce = Math.sin(state.finale.timer * 0.1) * 4;
-    drawSprite(SPRITES.dad, 140, 108 + bounce, 3);
-    drawSprite(SPRITES.eleanor, 245, 108 - bounce, 3);
-    drawSprite(SPRITES.mom, 355, 108 + bounce, 3);
-    drawSprite(SPRITES.liliana, 460, 108 - bounce, 3);
+    drawSprite(SPRITES.dad, 100, 108 + bounce, 3);
+    drawSprite(SPRITES.eleanor, 195, 108 - bounce, 3);
+    drawSprite(SPRITES.mom, 290, 108 + bounce, 3);
+    drawSprite(SPRITES.liliana, 385, 108 - bounce, 3);
+    drawSprite(SPRITES.grandma, 480, 108 + bounce, 3);
 
     drawBox(60, 170, W - 120, 240, "#000000", "#ffffff", 4);
     ctx.fillStyle = "#ffffff";
@@ -2124,7 +2348,9 @@
 
     ctx.fillStyle = "#e84a7f";
     ctx.font = "bold 15px 'Courier New', monospace";
-    ctx.fillText(f.signature, 86, 392);
+    ctx.textAlign = "right";
+    ctx.fillText(f.signature, W - 86, 392);
+    ctx.textAlign = "left";
 
     ctx.fillStyle = "#b8b8c8";
     ctx.font = "12px 'Courier New', monospace";
@@ -2177,6 +2403,10 @@
       case "REWARD_ROBLOX":
         updateRoblox();
         renderRoblox();
+        break;
+      case "BEAR_VIDEO":
+        updateBearVideo();
+        renderBearVideo();
         break;
       case "FINALE":
         updateFinale();
